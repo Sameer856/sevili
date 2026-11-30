@@ -28,6 +28,7 @@ class CareClient:
                 "Content-Type": "application/json",
                 "X-Sevili-Request": "1",
                 "X-Sevili-Role": role,
+                "Origin": self.url,
             },
         )
         with self.opener.open(req, timeout=180) as response:
