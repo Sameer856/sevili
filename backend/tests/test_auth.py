@@ -231,3 +231,15 @@ def test_websocket_requires_authenticated_cookie_and_origin(secure):
             == 200
         )
         assert ws.receive_json()["type"] == "refresh"
+
+
+def test_long_session_cannot_alias_another_accounts_pending(secure):
+    client, accounts = secure
+    create_owner(client, accounts)
+    join(client, "elderly", "first")
+    session = "a" * 100
+    assert client.post("/api/report", json={"text":"I took medicine","session_id":session}).status_code == 200
+    join(client, "elderly", "second")
+    assert client.get("/api/sessions/"+session+"suffix/pending").status_code == 422
+    assert client.get("/api/sessions/"+session+"/pending").status_code == 403
+    assert client.post("/api/report",json={"text":"yes","session_id":"b","request_id":"x"*101}).status_code == 422

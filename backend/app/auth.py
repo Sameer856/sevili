@@ -236,11 +236,18 @@ class Accounts:
                         403, "An account cannot act as a different role."
                     )
                 if isinstance(body.get("session_id"), str):
+                    if not 1 <= len(body["session_id"]) <= 100:
+                        raise HTTPException(422, "Invalid conversation identifier.")
                     self.own(body["session_id"], user["id"])
                 if isinstance(body.get("request_id"), str):
+                    if not 8 <= len(body["request_id"]) <= 100:
+                        raise HTTPException(422, "Invalid request identifier.")
                     self.own("request:" + body["request_id"], user["id"])
         if path.startswith("/api/sessions/"):
-            self.own(path.split("/")[3], user["id"])
+            session_id = path.split("/")[3]
+            if not 1 <= len(session_id) <= 100:
+                raise HTTPException(422, "Invalid conversation identifier.")
+            self.own(session_id, user["id"])
 
 
 def register_auth(app, accounts):
