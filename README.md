@@ -157,3 +157,7 @@ Keep the hackathon repository public during evaluation. No remote repository is 
 - [React](https://github.com/facebook/react), [FastAPI](https://github.com/fastapi/fastapi), and [Lucide](https://lucide.dev/license) retain their respective upstream licenses. Original Sevili application code is MIT.
 
 No competitor code or proprietary company implementation is included.
+
+## Vercel deployment
+
+Full-stack hosting uses two Vercel container services and durable PostgreSQL. See [the Vercel deployment guide](docs/VERCEL.md). Local Docker startup remains available without external API keys.

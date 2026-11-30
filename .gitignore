@@ -36,3 +36,9 @@ artifacts/
 # Historical local screenshots may contain household observations
 docs/preview.jpg
 docs/docker-preview.jpg
+
+# PDF rendering intermediates
+tmp/pdfs/
+
+# Local Vercel project metadata
+.vercel/

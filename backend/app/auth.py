@@ -43,11 +43,16 @@ class Accounts:
                 CREATE TABLE IF NOT EXISTS auth_attempts (key TEXT PRIMARY KEY, count INTEGER NOT NULL, started REAL NOT NULL);
                 CREATE TABLE IF NOT EXISTS conversation_owners (id TEXT PRIMARY KEY, account_id TEXT NOT NULL);
             """)
-        self.setup_path = Path(store.path).parent / "setup-code"
+        setup_directory = Path("/tmp/sevili") if store.database_url else Path(store.path).parent
+        setup_directory.mkdir(parents=True, exist_ok=True)
+        self.setup_path = setup_directory / "setup-code"
         if not self.configured() and not self.setup_path.exists():
+            code = os.getenv("SEVILI_SETUP_CODE")
+            if store.database_url and not code:
+                raise RuntimeError("Set SEVILI_SETUP_CODE before first hosted account setup.")
             fd = os.open(self.setup_path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
             with os.fdopen(fd, "w") as file:
-                file.write(secrets.token_urlsafe(24))
+                file.write(code or secrets.token_urlsafe(24))
 
     def configured(self):
         with self.store.connect() as db:
@@ -63,7 +68,7 @@ class Accounts:
             if row and row[0] >= 8:
                 raise HTTPException(429, "Too many attempts. Please wait 15 minutes.")
             db.execute(
-                "INSERT INTO auth_attempts VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=count+1",
+                "INSERT INTO auth_attempts VALUES (?,1,?) ON CONFLICT(key) DO UPDATE SET count=auth_attempts.count+1",
                 (key, now),
             )
 

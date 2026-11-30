@@ -26,12 +26,12 @@ from .store import Store
 from .auth import Accounts, register_auth
 
 logging.basicConfig(level=logging.INFO)
+if os.getenv("VERCEL") == "1" and not os.getenv("DATABASE_URL"):
+    raise RuntimeError("Vercel hosting requires a durable PostgreSQL DATABASE_URL.")
 store = Store(os.getenv("DATABASE_PATH", "data/sevili.db"))
 engine = CareEngine(store)
 models = Models()
 clients = set()
-monitoring_sessions = {}
-presence_sessions = {}
 inference_gate = asyncio.Semaphore(1)
 MAX_AUDIO_BYTES = 12 * 1024 * 1024
 
@@ -139,23 +139,14 @@ class Monitoring(BaseModel):
 
 @app.post("/api/monitoring")
 async def monitoring(body: Monitoring):
-    if body.active:
-        monitoring_sessions[body.session_id] = datetime.now(timezone.utc)
-    else:
-        monitoring_sessions.pop(body.session_id, None)
+    store.heartbeat("monitoring", body.session_id, "elderly", body.active)
     await broadcast()
     return {"active": body.active}
 
 
 def monitoring_status():
-    expired = [
-        key
-        for key, timestamp in monitoring_sessions.items()
-        if (datetime.now(timezone.utc) - timestamp).total_seconds() > 15
-    ]
-    for key in expired:
-        monitoring_sessions.pop(key, None)
-    return {"active": bool(monitoring_sessions), "sessions": len(monitoring_sessions)}
+    active = store.active_heartbeats("monitoring", 15)
+    return {"active": bool(active), "sessions": len(active)}
 
 
 @app.get("/api/health")
@@ -199,7 +190,9 @@ def summary(events):
 
 @app.get("/api/state")
 def state():
+    store.escalate()
     events = store.events()
+    active_presence = store.active_heartbeats("presence", 25)
     return {
         "events": events,
         "alerts": store.alerts(),
@@ -208,11 +201,7 @@ def state():
         "health": health(),
         "monitoring": monitoring_status(),
         "presence": {
-            role: any(
-                item["role"] == role
-                and (datetime.now(timezone.utc) - item["time"]).total_seconds() < 25
-                for item in presence_sessions.values()
-            )
+            role: any(item["role"] == role for item in active_presence)
             for role in ("elderly", "caregiver", "family")
         },
     }
@@ -220,20 +209,7 @@ def state():
 
 @app.post("/api/presence")
 def presence(body: Presence):
-    expired = [
-        key
-        for key, item in presence_sessions.items()
-        if (datetime.now(timezone.utc) - item["time"]).total_seconds() > 25
-    ]
-    for key in expired:
-        presence_sessions.pop(key, None)
-    if body.active:
-        presence_sessions[body.session_id] = {
-            "role": body.role,
-            "time": datetime.now(timezone.utc),
-        }
-    else:
-        presence_sessions.pop(body.session_id, None)
+    store.heartbeat("presence", body.session_id, body.role, body.active)
     return {"recorded": True}
 
 

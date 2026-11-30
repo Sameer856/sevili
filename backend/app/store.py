@@ -1,6 +1,7 @@
 """Small, transaction-safe store for a single-household prototype."""
 
 import json
+import os
 import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -13,12 +14,21 @@ def now():
 
 
 class Store:
-    def __init__(self, path):
-        Path(path).parent.mkdir(parents=True, exist_ok=True)
-        self.path = path
+    def __init__(self, path, *, database_url=None, schema=None):
+        self.database_url = database_url if database_url is not None else os.getenv("DATABASE_URL", "")
+        self.schema = schema or os.getenv("DATABASE_SCHEMA", "public")
+        if self.database_url and not self.database_url.startswith(("postgres://", "postgresql://")):
+            raise ValueError("DATABASE_URL must be a PostgreSQL connection URL.")
+        if not self.database_url:
+            Path(path).parent.mkdir(parents=True, exist_ok=True)
+        self.path = str(path)
         with self.connect() as db:
             db.executescript("""
                 PRAGMA journal_mode=WAL;
+                CREATE TABLE IF NOT EXISTS heartbeats (
+                    kind TEXT NOT NULL, id TEXT NOT NULL, role TEXT NOT NULL,
+                    seen_at TEXT NOT NULL, PRIMARY KEY(kind, id)
+                );
                 CREATE TABLE IF NOT EXISTS events (
                     id TEXT PRIMARY KEY, created_at TEXT NOT NULL,
                     category TEXT NOT NULL, source TEXT NOT NULL,
@@ -68,6 +78,11 @@ class Store:
 
     @contextmanager
     def connect(self):
+        if self.database_url:
+            from .postgres import connect
+            with connect(self.database_url, self.schema) as database:
+                yield database
+            return
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
         try:
@@ -311,3 +326,20 @@ class Store:
                 "DELETE FROM sessions WHERE pending IS NULL OR json_extract(pending, '$._created_at') < ?",
                 (pending_cutoff,),
             )
+
+    def heartbeat(self, kind, session_id, role, active):
+        with self.connect() as db:
+            if active:
+                db.execute(
+                    "INSERT INTO heartbeats VALUES (?,?,?,?) ON CONFLICT(kind,id) DO UPDATE SET role=excluded.role, seen_at=excluded.seen_at",
+                    (kind, session_id, role, now()),
+                )
+            else:
+                db.execute("DELETE FROM heartbeats WHERE kind=? AND id=?", (kind, session_id))
+
+    def active_heartbeats(self, kind, seconds):
+        from datetime import timedelta
+        cutoff = (datetime.now(timezone.utc) - timedelta(seconds=seconds)).isoformat()
+        with self.connect() as db:
+            db.execute("DELETE FROM heartbeats WHERE kind=? AND seen_at<?", (kind, cutoff))
+            return [dict(row) for row in db.execute("SELECT * FROM heartbeats WHERE kind=?", (kind,))]

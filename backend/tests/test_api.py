@@ -27,7 +27,6 @@ def client(tmp_path, monkeypatch):
         "resolve",
         lambda token: {"id": "test", "role": "caregiver", "admin": 1},
     )
-    main.monitoring_sessions.clear()
     with TestClient(main.app) as client:
         yield client
 

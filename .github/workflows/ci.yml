@@ -17,6 +17,29 @@ jobs:
       - run: pip install -r backend/requirements-dev.lock
       - run: python -m pytest -q
         working-directory: backend
+  postgres:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: sevili
+          POSTGRES_PASSWORD: disposable-ci-test-password
+          POSTGRES_DB: sevili
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U sevili -d sevili"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      SEVILI_TEST_DATABASE_URL: postgresql://sevili:disposable-ci-test-password@localhost:5432/sevili
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r backend/requirements-dev.lock
+      - run: python -m pytest -q tests/test_postgres.py
+        working-directory: backend
   frontend:
     runs-on: ubuntu-latest
     steps:
