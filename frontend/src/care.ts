@@ -183,32 +183,7 @@ export function useCare(role: Role) {
   };
 }
 
-export function speak(
-  text: string,
-  language: Language,
-  onNotice: (message: string) => void,
-) {
-  if (!("speechSynthesis" in window)) {
-    onNotice(
-      "Spoken replies are unavailable on this device. The response is displayed below.",
-    );
-    return;
-  }
-  speechSynthesis.cancel();
-  const voices = speechSynthesis.getVoices().filter((v) => v.localService);
-  const voice = voices.find((v) => v.lang.startsWith(language));
-  if (!voice) {
-    onNotice(
-      "Install a local system voice for this language to hear spoken replies. The response is displayed below.",
-    );
-    return;
-  }
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = LANGUAGES.find((l) => l.value === language)!.locale;
-  utterance.rate = 0.9;
-  speechSynthesis.speak(utterance);
-}
+export { speak, stopSpeech } from "./speech";
 
 export function useInstall(role: Role) {
   const [prompt, setPrompt] = useState<{

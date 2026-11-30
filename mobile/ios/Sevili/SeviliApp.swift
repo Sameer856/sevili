@@ -1,5 +1,6 @@
 import SwiftUI
 import WebKit
+import AVFoundation
 
 @main
 struct SeviliApp: App {
@@ -52,6 +53,7 @@ struct CareWebView: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator(origin: url) }
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
+        configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "seviliSpeech")
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         let view = WKWebView(frame: .zero, configuration: configuration)
@@ -62,9 +64,58 @@ struct CareWebView: UIViewRepresentable {
         return view
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
-    class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
+    static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "seviliSpeech", contentWorld: .page)
+        view.stopLoading()
+        coordinator.stopSpeech()
+    }
+    class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, AVSpeechSynthesizerDelegate {
         let origin: URL
-        init(origin: URL) { self.origin = origin }
+        private let synthesizer = AVSpeechSynthesizer()
+        private var backgroundObserver: NSObjectProtocol?
+        init(origin: URL) {
+            self.origin = origin
+            super.init()
+            synthesizer.delegate = self
+            backgroundObserver = NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in self?.stopSpeech() }
+        }
+        deinit { if let observer = backgroundObserver { NotificationCenter.default.removeObserver(observer) } }
+        func stopSpeech() {
+            synthesizer.stopSpeaking(at: .immediate)
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
+        func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+            let source = message.frameInfo.securityOrigin
+            guard message.frameInfo.isMainFrame, source.protocol == "https", source.host == origin.host,
+                  source.port == (origin.port ?? 443) || (origin.port == nil && source.port == 0),
+                  let body = message.body as? [String: Any], let action = body["action"] as? String else {
+                replyHandler(nil, "Untrusted speech request."); return
+            }
+            if action == "cancel" { stopSpeech(); replyHandler(["cancelled": true], nil); return }
+            guard action == "speak", let text = body["text"] as? String, !text.isEmpty, text.count <= 4000,
+                  let language = body["language"] as? String, ["en", "ta", "hi"].contains(language),
+                  let voice = AVSpeechSynthesisVoice.speechVoices().first(where: { $0.language.hasPrefix(language) && $0.identifier.hasPrefix("com.apple.") }) else {
+                replyHandler(nil, "Install a local system voice for this language."); return
+            }
+            stopSpeech()
+            do {
+                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .spokenAudio, options: .duckOthers)
+                try AVAudioSession.sharedInstance().setActive(true)
+                let utterance = AVSpeechUtterance(string: text)
+                utterance.voice = voice
+                utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 0.9
+                synthesizer.speak(utterance)
+                replyHandler(["accepted": true], nil)
+            } catch { replyHandler(nil, "Spoken audio is unavailable.") }
+        }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
+            #if DEBUG
+            print("Sevili native speech: started")
+            #endif
+        }
+        func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
+            if !synthesizer.isSpeaking { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
+        }
         func webView(_ webView: WKWebView, decidePolicyFor navigationAction: WKNavigationAction, decisionHandler: @escaping (WKNavigationActionPolicy) -> Void) {
             guard let target = navigationAction.request.url,
                   target.scheme == origin.scheme, target.host == origin.host, target.port == origin.port,

@@ -21,7 +21,7 @@ import {
   X,
 } from "lucide-react";
 import { api, audioForm, CareEvent, Language, post, Reply } from "./api";
-import { practice, speak, uid, useCare } from "./care";
+import { practice, speak, stopSpeech, uid, useCare } from "./care";
 import {
   AppFooter,
   Brand,
@@ -198,7 +198,7 @@ export default function ElderlyApp() {
       behavior: "smooth",
     });
   }, [messages]);
-  useEffect(() => () => window.speechSynthesis?.cancel(), []);
+  useEffect(() => () => stopSpeech(), []);
   useEffect(() => {
     if (!care.connected || restored.current) return;
     restored.current = true;
@@ -270,7 +270,7 @@ export default function ElderlyApp() {
   async function submit(value = text) {
     if (!value.trim() || busy) return;
     audio.stopMonitoring();
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     setBusy(true);
     care.setError("");
     setText("");
@@ -298,7 +298,7 @@ export default function ElderlyApp() {
     }
   }
   function startVoice() {
-    window.speechSynthesis?.cancel();
+    stopSpeech();
     void audio.startVoice((value) => void submit(value));
   }
   async function answerCheckin(event: CareEvent, value: string) {
@@ -472,7 +472,7 @@ export default function ElderlyApp() {
                         busy
                       }
                       onClick={() => {
-                        window.speechSynthesis?.cancel();
+                        stopSpeech();
                         void audio.startVoice(
                           (value) => void answerCheckin(checkin, value),
                         );
@@ -500,7 +500,7 @@ export default function ElderlyApp() {
                   }
                   onClick={() => {
                     setVoiceOn(!voiceOn);
-                    window.speechSynthesis?.cancel();
+                    stopSpeech();
                   }}
                 >
                   {voiceOn ? <Volume2 size={22} /> : <VolumeX size={22} />}
@@ -741,7 +741,7 @@ export default function ElderlyApp() {
                   onClick={() => {
                     if (audio.monitoring) audio.stopMonitoring();
                     else {
-                      window.speechSynthesis?.cancel();
+                      stopSpeech();
                       void audio.startMonitoring();
                     }
                   }}
@@ -856,7 +856,7 @@ export default function ElderlyApp() {
                 className="button secondary"
                 onClick={() => {
                   setVoiceOn(!voiceOn);
-                  window.speechSynthesis?.cancel();
+                  stopSpeech();
                 }}
               >
                 {voiceOn ? <Volume2 size={18} /> : <VolumeX size={18} />}Spoken
