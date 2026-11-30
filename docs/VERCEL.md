@@ -1,5 +1,9 @@
 # Full-stack Vercel hosting
 
+Live production: https://sevili.vercel.app
+
+Verified on November 30, 2026: the three role shells, PostgreSQL-backed sign-in and care workflows, YAMNet inference, and both model readiness states. Production runs on Vercel Hobby with a Neon Free database. The initial deployment was uploaded through the Vercel API; automatic deployments from GitHub still require installing Vercel’s GitHub integration.
+
 The root `vercel.json` defines two container services. The frontend serves the three role apps; `/api/*` routes to FastAPI. Both services listen on port 8080. Deploy from the repository root, without a framework or output-directory override.
 
 ## Persistent data
