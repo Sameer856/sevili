@@ -2,7 +2,7 @@
 
 Live production: https://sevili.vercel.app
 
-Verified on November 30, 2026: the three role shells, PostgreSQL-backed sign-in and care workflows, YAMNet inference, and both model readiness states. Production runs on Vercel Hobby with a Neon Free database. The initial deployment was uploaded through the Vercel API; automatic deployments from GitHub still require installing Vercel’s GitHub integration.
+Verified on November 30, 2026: the three role shells, PostgreSQL-backed sign-in and care workflows, YAMNet inference, and both model readiness states. Production runs on Vercel Hobby with a Neon Free database. The existing Vercel project is connected to `Sameer856/sevili` through the official Vercel GitHub app, restricted to this repository. Pushes to the production branch `main` trigger production deployments automatically; the stable URL remains the same.
 
 The root `vercel.json` defines two container services. The frontend serves the three role apps; `/api/*` routes to FastAPI. Both services listen on port 8080. Deploy from the repository root, without a framework or output-directory override.
 
@@ -36,3 +36,7 @@ SEVILI_TEST_DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE \
 ```
 
 Tests create uniquely named schemas and remove those schemas afterward. GitHub Actions runs these checks against its own disposable PostgreSQL service. Never point test variables at a household database.
+
+## Automatic deployment verification
+
+After pushing to `main`, check the Vercel deployment’s Git commit against `git rev-parse HEAD`, wait for `READY`, then verify the public URL and `/api/health`. The GitHub Actions workflow separately runs backend, frontend, PostgreSQL and Docker checks. This setup uses Vercel’s Git integration and does not require a Vercel token in GitHub Actions. Never add database credentials or private demo sign-ins to the repository.
