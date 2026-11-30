@@ -421,7 +421,7 @@ export default function CaregiverApp() {
                   onChange={(e) => setConsent(e.target.checked)}
                 />
                 <span>
-                  Allow local-server audio processing for voice questions.
+                  Allow audio processing on this care server for voice questions.
                 </span>
               </label>
               {answer && (
