@@ -79,3 +79,13 @@ A temporary trusted-HTTPS phone preview uses a separate, synthetic-only test dat
 Final regression verification: GitHub run [46407297305](https://github.com/Sameer856/sevili/actions/runs/46407297305) passed all three jobs: **51 backend tests**, frontend production build, and the complete fresh Docker Compose build/start with authenticated care-loop and real-model smoke checks. Authenticated HTTPS Whisper inference on the isolated phone preview also transcribed the synthetic sentence correctly as “I took my morning medicine.”
 
 The repository is now public at [Sameer856/sevili](https://github.com/Sameer856/sevili), following the owner's explicit approval. Credentials, databases, recordings, historical care screenshots, device profiles and signed iOS packages were excluded. Android APKs and locally signed development IPAs are available under the ignored local `artifacts/` folder. First-owner password setup and physical microphone testing still require the owner; no physical-device success is claimed.
+
+## Physical iPhone installation and sign-in
+
+After the owner freed a development-app slot, Sevili Companion installed successfully on the connected physical iPhone. The initial launch was blocked until the owner trusted the existing Apple Development profile. Local checks confirmed matching app/profile entitlements, valid signing, inclusion of the connected device and profile validity through December 7, 2026. The subsequent device launch succeeded.
+
+Using iPhone Mirroring, the native app was observed loading the HTTPS practice server, signing in as the dedicated synthetic elderly account, displaying Connected and Practice mode, and showing the persistent Help/Home/My updates/Preferences navigation. iPhone HTTP requests for the companion page, scripts, manifest and authentication status returned 200. Mirroring keyboard input required slower individual key events; no real credentials were used.
+
+The microphone test is being performed directly by the owner on the phone. Apple documents that camera and microphone access are unavailable while using iPhone Mirroring: https://support.apple.com/en-in/120421. A completed physical microphone/recognition result is not yet claimed here.
+
+The owner subsequently reported that the direct microphone test had not yet been tried. A later attempt to resume typed-report/Help UI checks was blocked because the phone was in use. Those additional physical-phone interactions therefore remain unverified; this session establishes installation, trusted launch, HTTPS app loading, authenticated sign-in and the connected practice-mode screen only. The previously documented API/browser care-loop checks still apply independently. No physical-phone screenshot containing personal overlays was published.

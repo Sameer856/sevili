@@ -59,3 +59,5 @@ References: [Apple WKUIDelegate microphone permissions](https://developer.apple.
 ## Verified artifacts
 
 GitHub workflow run [46407036511](https://github.com/Sameer856/sevili/actions/runs/46407036511) passed all native builds and Android lint. Local Android APKs are under `artifacts/android-latest/`; signed development IPAs are under `artifacts/ios/`. These generated files are ignored by Git. iOS signing profiles contain device/team details and must remain local. The connected iPhone initially rejected installation because its three free-development-app slots were occupied. No existing apps were deleted.
+
+Physical iPhone follow-up: after an app slot was freed and the owner trusted the Apple Development profile, Companion installed and launched successfully. The native HTTPS app signed into the dedicated elderly practice account and displayed Connected. Direct microphone testing remains untried; Apple disables microphone access during iPhone Mirroring. Additional phone UI tests were interrupted by phone use. See the validation notes for the exact verification boundary.
