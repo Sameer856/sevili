@@ -1,0 +1,55 @@
+# Sevili native mobile apps
+
+These are small native WebKit/WebView hosts for the existing Sevili web clients. They provide separate installed apps and OS microphone permission handling. They need the same running Sevili backend and a trusted HTTPS URL; they do not embed the Python models or turn the prototype into a background monitoring service. The PWA option remains available.
+
+## iPhone / iPad
+
+Open `ios/Sevili.xcodeproj` in Xcode. Shared schemes:
+
+- `SeviliElderly` — `care.sevili.elderly`, Sevili Companion
+- `SeviliCaregiver` — `care.sevili.caregiver`, Sevili Caregiver
+- `SeviliFamily` — `care.sevili.family`, Sevili Family
+
+Choose your existing Apple development team in Signing & Capabilities, select your connected iPhone and run each desired scheme. Xcode may require you to sign in, register the device or enable Developer Mode on the phone. Those account/device actions require the owner. App Store/TestFlight distribution needs your own signing and distribution setup.
+
+A dependency-free unsigned device build can be checked without an Apple account:
+
+```sh
+xcodebuild -project mobile/ios/Sevili.xcodeproj -scheme SeviliElderly \
+  -configuration Debug -sdk iphoneos -derivedDataPath mobile/ios/DerivedData \
+  CODE_SIGNING_ALLOWED=NO build
+```
+
+Run from the repository root; substitute `SeviliCaregiver` or `SeviliFamily`. An unsigned `.app` is a build artifact, not an installable signed IPA. The checked-in Xcode project can be regenerated with `python3 scripts/generate_ios.py`.
+
+On first launch enter the HTTPS origin of your care server (without a path), then sign into the account assigned to that app. The app never bypasses certificate errors. Microphone access uses the OS prompt and remains subject to consent in the care app. Navigation is restricted to that server; camera access is denied.
+
+## Android
+
+Open `android/` in Android Studio, install Android SDK 35 and use JDK 17 or newer supported by Gradle 8.11.1. Review/accept Android SDK license terms yourself if prompted.
+
+```sh
+cd mobile/android
+./gradlew assembleDebug lint
+```
+
+Three independently installable debug APKs are produced below `app/build/outputs/apk/{elderly,caregiver,family}/debug/`. Debug APKs are for testing, not Play Store releases. Release signing keys and store submissions are intentionally not generated or checked in.
+
+The GitHub **Build native mobile apps** workflow builds all three Android APKs and three unsigned iOS apps, then attaches artifacts to the workflow run. The Android Gradle plugin is pinned to 8.9.2, compatible with Gradle 8.11.1; the wrapper validates the distribution checksum. Android dependencies are downloaded from Google's and Maven Central's repositories.
+
+Android accepts only a trusted HTTPS origin, disables file/content access and mixed content, blocks navigation away from the chosen server, and grants only audio capture after an explicit app prompt and Android permission. Backup of app data is disabled. No camera permission is declared. File-upload controls and system notification behavior inside native hosts are not yet device-verified; use live recording or the browser/PWA for upload workflows.
+
+## Physical-device checklist
+
+After installing and configuring the server, test each role using dedicated practice data:
+
+1. Join via an owner-created invitation. Confirm that a family login cannot change caregiver settings.
+2. Enable audio consent, then accept the phone microphone prompt deliberately. Speak an English, Tamil or Hindi medicine update and inspect the transcript/readback before confirming.
+3. Confirm the saved report appears in the caregiver app and survives a server restart.
+4. Request a family check-in and answer in the elderly app.
+5. Create a practice help request, verify actual app delivery, then acknowledge it. Check the response in the elderly app.
+6. Test microphone denial, interruption, screen lock, server loss and reconnect. Passive monitoring must not be presented as continuous background protection.
+
+Physical tests are not complete merely because a device is connected or an unsigned build passes. Recognition accuracy across real speakers/accents needs measured examples; no clinical accuracy is claimed.
+
+References: [Apple WKUIDelegate microphone permissions](https://developer.apple.com/documentation/webkit/wkuidelegate), [Android PermissionRequest](https://developer.android.com/reference/android/webkit/PermissionRequest), [AGP 8.9 compatibility](https://developer.android.com/build/releases/agp-8-9-0-release-notes).

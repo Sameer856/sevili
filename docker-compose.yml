@@ -1,0 +1,30 @@
+name: sevili
+services:
+  backend:
+    build:
+      context: ./backend
+      args:
+        WHISPER_MODEL: ${WHISPER_MODEL:-base}
+    environment:
+      DATABASE_PATH: /data/sevili.db
+      WHISPER_MODEL: ${WHISPER_MODEL:-base}
+      ACOUSTIC_THRESHOLD: ${ACOUSTIC_THRESHOLD:-0.25}
+    volumes:
+      - care-data:/data
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+  frontend:
+    build: ./frontend
+    ports:
+      - "${HOST_PORT:-3000}:3000"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  care-data:

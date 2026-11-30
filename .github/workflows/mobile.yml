@@ -1,0 +1,39 @@
+name: Build native mobile apps
+on:
+  push:
+    paths: ['mobile/**', '.github/workflows/mobile.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - run: ./gradlew assembleDebug lint
+        working-directory: mobile/android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sevili-three-android-apps
+          path: mobile/android/app/build/outputs/apk/**/debug/*.apk
+          if-no-files-found: error
+  ios:
+    runs-on: macos-latest
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        role: [Elderly, Caregiver, Family]
+    steps:
+      - uses: actions/checkout@v4
+      - run: xcodebuild -project mobile/ios/Sevili.xcodeproj -scheme Sevili${{ matrix.role }} -configuration Release -sdk iphoneos -derivedDataPath mobile/ios/DerivedData CODE_SIGNING_ALLOWED=NO build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sevili-ios-${{ matrix.role }}-unsigned
+          path: mobile/ios/DerivedData/Build/Products/Release-iphoneos/*.app
+          if-no-files-found: error

@@ -1,0 +1,84 @@
+// !$*UTF8*$!
+{ archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
+A33603BF79F74B056172D43B = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SeviliApp.swift; sourceTree = "<group>"; };
+8BF729FFE074CAEE622C0292 = { isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+8F20BFB533F6F1E49C5FCAD7 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = SeviliElderly.app; sourceTree = BUILT_PRODUCTS_DIR; };
+D614E706263A197C3302DEA4 = { isa = PBXBuildFile; fileRef = A33603BF79F74B056172D43B; };
+B8D4A587A02D8DC281C62A60 = { isa = PBXBuildFile; fileRef = 8BF729FFE074CAEE622C0292; };
+5A11CD0EA32CE844545D78D9 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (D614E706263A197C3302DEA4); runOnlyForDeploymentPostprocessing = 0; };
+FE0A31111E597D9A77826AB5 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (B8D4A587A02D8DC281C62A60); runOnlyForDeploymentPostprocessing = 0; };
+2E34C5FF7B3BF44D8618509C = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+F4019D908A1FB7F52C5F6435 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.elderly; PRODUCT_NAME = SeviliElderly;
+            INFOPLIST_FILE = Sevili/elderly-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = elderlyIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+        }; };
+87DB5F3F8A5ABBC2DE2C5336 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.elderly; PRODUCT_NAME = SeviliElderly;
+            INFOPLIST_FILE = Sevili/elderly-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = elderlyIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-O";
+        }; };
+7569ED95298FA4109D40E637 = { isa = XCConfigurationList; buildConfigurations = (F4019D908A1FB7F52C5F6435,87DB5F3F8A5ABBC2DE2C5336); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+A07DDE6DB7EA652090C04563 = { isa = PBXNativeTarget; buildConfigurationList = 7569ED95298FA4109D40E637; buildPhases = (5A11CD0EA32CE844545D78D9,2E34C5FF7B3BF44D8618509C,FE0A31111E597D9A77826AB5); buildRules = (); dependencies = (); name = SeviliElderly; productName = SeviliElderly; productReference = 8F20BFB533F6F1E49C5FCAD7; productType = "com.apple.product-type.application"; };
+77E046269DAF4CE625A403B8 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = SeviliCaregiver.app; sourceTree = BUILT_PRODUCTS_DIR; };
+09C33B5C268D94D54A2A484D = { isa = PBXBuildFile; fileRef = A33603BF79F74B056172D43B; };
+CA91517C45977CBB8FDD0D5E = { isa = PBXBuildFile; fileRef = 8BF729FFE074CAEE622C0292; };
+C8B61D3E082DAC00E8965213 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (09C33B5C268D94D54A2A484D); runOnlyForDeploymentPostprocessing = 0; };
+944DBBBA60D2D8D3ECAFE66C = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (CA91517C45977CBB8FDD0D5E); runOnlyForDeploymentPostprocessing = 0; };
+654578DE2CF34B7EF75DFEBE = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+0C71943672E49BBEC007CF20 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.caregiver; PRODUCT_NAME = SeviliCaregiver;
+            INFOPLIST_FILE = Sevili/caregiver-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = caregiverIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+        }; };
+29A3BFF14EDF3BA90827E585 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.caregiver; PRODUCT_NAME = SeviliCaregiver;
+            INFOPLIST_FILE = Sevili/caregiver-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = caregiverIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-O";
+        }; };
+D2B1011FB970B6F3DAC588DD = { isa = XCConfigurationList; buildConfigurations = (0C71943672E49BBEC007CF20,29A3BFF14EDF3BA90827E585); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+EF67D7C2EF136E7386D16D76 = { isa = PBXNativeTarget; buildConfigurationList = D2B1011FB970B6F3DAC588DD; buildPhases = (C8B61D3E082DAC00E8965213,654578DE2CF34B7EF75DFEBE,944DBBBA60D2D8D3ECAFE66C); buildRules = (); dependencies = (); name = SeviliCaregiver; productName = SeviliCaregiver; productReference = 77E046269DAF4CE625A403B8; productType = "com.apple.product-type.application"; };
+8EC46DE18FC4F220CDAD7E75 = { isa = PBXFileReference; explicitFileType = wrapper.application; path = SeviliFamily.app; sourceTree = BUILT_PRODUCTS_DIR; };
+4DE9711FEF116D5A6E9369DB = { isa = PBXBuildFile; fileRef = A33603BF79F74B056172D43B; };
+1F4E227E4B7BF2CF109F5048 = { isa = PBXBuildFile; fileRef = 8BF729FFE074CAEE622C0292; };
+2A2AEFA62DFB072FEDEB2186 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (4DE9711FEF116D5A6E9369DB); runOnlyForDeploymentPostprocessing = 0; };
+CCE0935C905FF369AA63D123 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (1F4E227E4B7BF2CF109F5048); runOnlyForDeploymentPostprocessing = 0; };
+22A91DE3A40BCFA2C42F6D3A = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
+393A5A001CBC0EC6091D97B1 = { isa = XCBuildConfiguration; name = Debug; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.family; PRODUCT_NAME = SeviliFamily;
+            INFOPLIST_FILE = Sevili/family-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = familyIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+        }; };
+9A27F96DEC082E610DC70C00 = { isa = XCBuildConfiguration; name = Release; buildSettings = {
+            PRODUCT_BUNDLE_IDENTIFIER = care.sevili.family; PRODUCT_NAME = SeviliFamily;
+            INFOPLIST_FILE = Sevili/family-Info.plist; SWIFT_VERSION = 5.0;
+            IPHONEOS_DEPLOYMENT_TARGET = 16.0; TARGETED_DEVICE_FAMILY = "1,2";
+            SDKROOT = iphoneos; SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+            CODE_SIGN_STYLE = Automatic; ASSETCATALOG_COMPILER_APPICON_NAME = familyIcon;
+            GENERATE_INFOPLIST_FILE = NO; SWIFT_OPTIMIZATION_LEVEL = "-O";
+        }; };
+4CED5F1F951C351DA64AFBFA = { isa = XCConfigurationList; buildConfigurations = (393A5A001CBC0EC6091D97B1,9A27F96DEC082E610DC70C00); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+8CC9EB0FD0487A32325FF9CB = { isa = PBXNativeTarget; buildConfigurationList = 4CED5F1F951C351DA64AFBFA; buildPhases = (2A2AEFA62DFB072FEDEB2186,22A91DE3A40BCFA2C42F6D3A,CCE0935C905FF369AA63D123); buildRules = (); dependencies = (); name = SeviliFamily; productName = SeviliFamily; productReference = 8EC46DE18FC4F220CDAD7E75; productType = "com.apple.product-type.application"; };
+F810A3947224DC074E90BB0D = { isa = PBXGroup; children = (A33603BF79F74B056172D43B,8BF729FFE074CAEE622C0292); path = Sevili; sourceTree = "<group>"; };
+1BB21EFB7C988A9DE171E099 = { isa = PBXGroup; children = (8F20BFB533F6F1E49C5FCAD7,77E046269DAF4CE625A403B8,8EC46DE18FC4F220CDAD7E75); name = Products; sourceTree = "<group>"; };
+66474652908ED2E0775E04A9 = { isa = PBXGroup; children = (F810A3947224DC074E90BB0D,1BB21EFB7C988A9DE171E099); sourceTree = "<group>"; };
+73EBF6644258C120893E685D = { isa = XCBuildConfiguration; name = Debug; buildSettings = { CLANG_ENABLE_MODULES = YES; }; };
+0B0C687DF8B6B8DC790B519C = { isa = XCBuildConfiguration; name = Release; buildSettings = { CLANG_ENABLE_MODULES = YES; }; };
+76F8DEC3DFE0BDB465198890 = { isa = XCConfigurationList; buildConfigurations = (73EBF6644258C120893E685D,0B0C687DF8B6B8DC790B519C); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
+244210E48437B6556980A702 = { isa = PBXProject; attributes = { LastUpgradeCheck = 1600; }; buildConfigurationList = 76F8DEC3DFE0BDB465198890; compatibilityVersion = "Xcode 14.0"; developmentRegion = en; knownRegions = (en,Base); mainGroup = 66474652908ED2E0775E04A9; productRefGroup = 1BB21EFB7C988A9DE171E099; projectDirPath = ""; projectRoot = ""; targets = (A07DDE6DB7EA652090C04563,EF67D7C2EF136E7386D16D76,8CC9EB0FD0487A32325FF9CB); };
+}; rootObject = 244210E48437B6556980A702; }

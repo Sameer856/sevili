@@ -1,0 +1,26 @@
+{
+  "id": "/sevili-elderly",
+  "name": "Sevili Companion",
+  "short_name": "Companion",
+  "description": "Sevili Companion \u2014 one connected care circle",
+  "start_url": "/elderly/",
+  "scope": "/elderly/",
+  "display": "standalone",
+  "background_color": "#f8f9fc",
+  "theme_color": "#5846aa",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/elderly-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/elderly-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

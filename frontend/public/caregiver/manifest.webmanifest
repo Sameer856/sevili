@@ -1,0 +1,26 @@
+{
+  "id": "/sevili-caregiver",
+  "name": "Sevili Caregiver",
+  "short_name": "Caregiver",
+  "description": "Sevili Caregiver \u2014 one connected care circle",
+  "start_url": "/caregiver/",
+  "scope": "/caregiver/",
+  "display": "standalone",
+  "background_color": "#f8f9fc",
+  "theme_color": "#277363",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/icons/caregiver-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/caregiver-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

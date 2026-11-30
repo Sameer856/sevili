@@ -1,0 +1,67 @@
+# Validation record
+
+Checked locally on November 29, 2026, on an Apple Silicon Mac with Python 3.11.18 and Node 24.7.0. Docker specifies Python 3.11 and Node 22 for reproducible Linux builds.
+
+## Backend and care workflows
+
+**35 tests passed.** Coverage includes multilingual intent rules, Tamil/Hindi confirmation marks, confirmation-before-save, correction and cancellation, preserving negative medication reports, session isolation, expiring pending confirmations, immediate assistance, cough check-in linkage and cooldown, demo isolation, persistence, escalation/acknowledgement, retention, consent enforcement, upload size and invalid-audio responses, settings validation, monitoring state, and WebSocket refresh.
+
+The test runner reports one upstream Starlette/AnyIO deprecation warning. No test failures occurred. Controlled model doubles are used by API tests; these checks establish application behavior, not recognition accuracy.
+
+The HTTP smoke script passed against the running frontend/API stack without an `.env` file or credentials. It exercised the main screen, medication confirmation, cough check-in, assistance, and alert acknowledgement using explicitly marked demo records.
+
+## Real audio inference
+
+- YAMNet weights downloaded from TensorFlow Hub and the model initialized successfully.
+- Multilingual Whisper `base` weights downloaded and initialized on CPU with int8 inference.
+- A generated four-second WAV silence file passed through the real HTTP classification endpoint and returned YAMNet class scores.
+- A synthetic spoken English recording generated with the Mac’s installed voice was sent to the real transcription endpoint. Expected sentence: “I took my morning medicine.” Actual transcript: “I took my morning medicine.”
+- The API was restarted using the cached models with Whisper configured for local-files-only loading; both model states reached `ready`.
+
+These are integration checks. Acoustic sensitivity, false-alert rates, Tamil/Hindi speech accuracy, mixed-language recognition, regional accents, and live device microphone performance have **not** been measured. No numerical accuracy or clinical reliability claim is supported by these checks.
+
+## Frontend
+
+TypeScript and the Vite production build passed. Browser checks covered the overview, medication confirmation, timeline persistence, assistance alert creation, and acknowledgement. Layouts were inspected at desktop 1440×1000 and phone 390×844 sizes; Tamil companion copy rendered on the phone layout. The browser viewport was restored afterward.
+
+`npm audit` reported zero advisories after Vite was patched to 6.4.6. This is a dependency advisory check, not a complete security audit.
+
+See [the verified dashboard preview](role-apps-preview.jpg).
+
+## Docker and GitHub
+
+Docker Compose YAML was parsed, and checks confirmed the frontend port mapping, backend health dependency, persistent volume, Dockerfiles, lockfiles, and no-env defaults.
+
+On **November 30, 2026**, Docker Desktop was installed from Docker's official Apple Silicon installer. Docker Engine 29.9.3 and Compose v5.7.1 were verified.
+
+The complete Linux ARM64 stack passed `docker compose up --build --detach --wait --wait-timeout 180` with no `.env` file or secret keys. Both containers became healthy, and `/api/health` reported both acoustic and speech models `ready`, with no model errors. No application source changes were required to resolve startup.
+
+`python3 scripts/smoke.py --models` passed through the Docker-served application: main screen, medication confirmation, cough check-in, assistance, acknowledgement, actual model readiness, and real YAMNet classification. Whisper also transcribed a synthetic voice recording through the Docker API as “I took my morning medicine.”
+
+A repeat build/start used the build cache in 3.6 seconds and retained all seven generated demo events. The app was opened in the browser at **http://localhost:3000** and left running for user testing. See [the running Docker app](role-apps-preview.jpg).
+
+The initial build's package downloads were slow on this connection. After verification, unused Docker build cache was cleared to recover about 3.9 GB reported by Docker; the application images, running containers and database were retained. Normal restarts use `docker compose up -d` without rebuilding. A later explicit `--build` may need to repopulate the cleared build cache.
+
+The checked-in GitHub Actions workflow is configured for a full Compose build/start and model smoke check. GitHub Actions itself has not run because this repository has not been pushed.
+
+A local Git repository is initialized on `main`. No remote repository, public deployment, hackathon submission, demo video upload, or PDF deck submission has been created.
+
+## Separate role apps — November 30 update
+
+The combined dashboard was replaced with an elderly companion at `/elderly/`, a caregiver dashboard at `/caregiver/`, and a family/secondary-contact app at `/family/`. Each has its own install manifest, scope, icons, and app shell. See [the role app guide](ROLE_APPS.md) and [current app chooser](role-apps-preview.jpg).
+
+**44 backend tests passed**, including role workflows, alert receipts and escalation restrictions, linked check-ins, duplicate-request protection, pending confirmation restoration, presence, and grounded history queries. TypeScript and the production build passed. `scripts/role_smoke.py` passed against Docker, checking all role pages, manifests, icons, cached assets, and shared care workflows. The original `scripts/smoke.py --models` also passed; real YAMNet inference and synthetic English Whisper transcription passed on the updated backend.
+
+Browser checks verified an elderly medication report with exact readback and confirmation appearing in the caregiver timeline, a family check-in and elderly response, and an assistance request delivered to the caregiver app with acknowledgement returned to the elderly app. Test records were explicitly marked Demo. An opt-in IndexedDB text queue was tested using the practice-only simulated API disconnection: one water update queued, replayed after reconnection, and required confirmation before appearing in the shared timeline. This was not a physical network-loss or airplane-mode test. Test-only offline consent was restored to off.
+
+The updated source was deployed over the previously verified Docker runtime images and both services remained healthy. A fresh dependency download/full cold build was not repeated for this role update. The original self-contained Dockerfiles and Compose startup remain included.
+
+These are installable web apps (PWAs), not native Android/iOS packages. Physical phone installation, live microphones, Tamil/Hindi recognition accuracy, closed-app notifications, and true offline reload have not been verified. A browser audio-file upload check stalled in the file chooser and remains unverified; API audio inference passed. Role interfaces do not implement account authentication. Notifications require the app to be running, and there is no external SMS/email delivery.
+
+## Account and native-app update — November 30
+
+**50 backend tests passed**, including six authentication integration tests using the real authorization middleware. They cover first-owner setup, local setup-code validation, hashed credentials/tokens, role cookies, login/logout, one-use role-bound invitations, expiry, owner revocation, password-change session invalidation, CSRF checks, throttling, role impersonation, conversation ownership and authenticated WebSockets. The earlier 44 care-engine tests continue to pass with authorization explicitly mocked in their test fixture. TypeScript and the production frontend build passed.
+
+The authenticated runtime is deployed in Docker. An isolated `sevili-verify` Docker stack with its own disposable database passed both authenticated HTTP smoke scripts, including all three roles and the shared care loop. Models were explicitly disabled in this secondary stack to avoid duplicating inference memory. The primary stack retains the real models and existing care data, and requires first-owner setup; no default owner password was created.
+
+All three native iOS targets compiled successfully for ARM64 device SDK with signing disabled. Android project flavors, official Gradle wrapper/checksum and CI artifact builds are included. Native hosts require a trusted HTTPS server; they do not embed inference or claim background recording. A connected iPhone was detected, but compilation alone is not a physical microphone test. Signing/provisioning and hosted CI results are recorded separately below as available.

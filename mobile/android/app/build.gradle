@@ -1,0 +1,14 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'care.sevili'
+    compileSdk 35
+    defaultConfig { applicationId 'care.sevili'; minSdk 26; targetSdk 35; versionCode 1; versionName '0.3.0' }
+    buildFeatures { buildConfig true }
+    flavorDimensions += 'role'
+    productFlavors {
+        elderly { dimension 'role'; applicationIdSuffix '.elderly'; resValue 'string', 'app_name', 'Sevili Companion'; buildConfigField 'String', 'CARE_ROLE', '"elderly"' }
+        caregiver { dimension 'role'; applicationIdSuffix '.caregiver'; resValue 'string', 'app_name', 'Sevili Caregiver'; buildConfigField 'String', 'CARE_ROLE', '"caregiver"' }
+        family { dimension 'role'; applicationIdSuffix '.family'; resValue 'string', 'app_name', 'Sevili Family'; buildConfigField 'String', 'CARE_ROLE', '"family"' }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
