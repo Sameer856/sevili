@@ -33,8 +33,9 @@ def password_ok(password, encoded):
 
 
 class Accounts:
-    def __init__(self, store):
+    def __init__(self, store, demo_mode=False):
         self.store = store
+        self.demo_mode = demo_mode
         with store.connect() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS accounts (id TEXT PRIMARY KEY, username TEXT UNIQUE NOT NULL, password TEXT NOT NULL, role TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0);
@@ -46,7 +47,7 @@ class Accounts:
         setup_directory = Path("/tmp/sevili") if store.database_url else Path(store.path).parent
         setup_directory.mkdir(parents=True, exist_ok=True)
         self.setup_path = setup_directory / "setup-code"
-        if not self.configured() and not self.setup_path.exists():
+        if not self.demo_mode and not self.configured() and not self.setup_path.exists():
             code = os.getenv("SEVILI_SETUP_CODE")
             if store.database_url and not code:
                 raise RuntimeError("Set SEVILI_SETUP_CODE before first hosted account setup.")
@@ -158,6 +159,8 @@ class Accounts:
         return dict(row) if row else None
 
     def own(self, session, account):
+        if self.demo_mode:
+            return
         # Demo sessions derive from the originating conversation.
         key = session[5:] if session.startswith("demo-") else session
         with self.store.connect() as db:
@@ -190,6 +193,11 @@ class Accounts:
                 }
             ):
                 raise HTTPException(403, "Request origin could not be verified.")
+        if self.demo_mode:
+            if path.startswith("/api/auth/"):
+                raise HTTPException(404, "This demo has no authentication.")
+            request.state.user = {"id": "demo-" + role, "username": "demo-" + role, "role": role, "admin": 0}
+            return
         if path in {
             "/api/auth/status",
             "/api/auth/login",

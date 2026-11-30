@@ -68,4 +68,4 @@ The physical iPhone retest passed typed confirmation/save, shared persistence an
 
 ## Hosted hackathon server
 
-The stable HTTPS server is `https://sevili.vercel.app`. Enter this origin on the native app’s server screen, then sign in to the matching role account. Hosted demo credentials are saved locally in the ignored `artifacts/hosted-demo-access.json`; they are not published in this repository. The stable server uses a fresh demonstration household, separate from your local Docker data.
+The stable HTTPS server is `https://sevili.vercel.app`. Enter this origin on the native app’s server screen, then open the desired role app. This demo has no authentication; no login or password is required. The stable server uses a fresh demonstration household, separate from your local Docker data.

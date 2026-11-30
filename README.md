@@ -40,9 +40,9 @@ docker compose down
 
 ## Sign in and connect mobile apps
 
-All care data now requires a role-assigned account. On first start, run `docker compose exec backend cat /data/setup-code`, then create your own caregiver password at [the caregiver app](http://localhost:3000/caregiver/). Use **Account** to invite the elderly and family accounts. There are no default credentials. Existing records stay in the Docker volume.
+This hackathon demo has no authentication. Open the caregiver, elderly, or family app directly; no username, password, setup code, or invitation is required. All visitors share the demo household. Use synthetic demo data.
 
-See [account setup and recovery](docs/ACCOUNTS.md), [native iOS/Android projects and build instructions](mobile/README.md), and [the separate role-app guide](docs/ROLE_APPS.md). Phones need the server's trusted HTTPS URL. The GitHub mobile workflow produces testing APKs and unsigned iOS build artifacts.
+See [native iOS/Android projects and build instructions](mobile/README.md) for installation. Phones need the server's trusted HTTPS URL.
 
 ## Try the three care journeys
 
@@ -76,7 +76,7 @@ Monitoring is foreground-only and stops when the tab is hidden, the stream ends,
 
 Audio is decoded in memory and discarded after processing. Only event metadata, exact confirmed reports, alerts, and preferences are stored. Unconfirmed conversations expire after ten minutes. Choose retention in Care settings; records are pruned on startup, on retention changes, and hourly. The timeline displays the latest 1,000 events; event exports and statistics use all retained events. In Docker, inference stays inside your server. If you host the server remotely, audio travels to that server, so use HTTPS and obtain consent.
 
-This is a **single-household prototype with password-based accounts and server-enforced roles**. Complete first-run owner setup before use. Use a trusted HTTPS endpoint for remote phones and synthetic records for public demonstrations. Production security review, MFA and multi-household isolation remain outside this build. Sevili supports human care; it is not a medical or emergency service.
+This is a **single-household demo with no authentication**. Anyone who can reach the server can access its care data. Use a trusted HTTPS endpoint for remote phones and synthetic records for public demonstrations. Production security review, MFA and multi-household isolation remain outside this build. Sevili supports human care; it is not a medical or emergency service.
 
 ## Local development
 

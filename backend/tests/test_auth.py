@@ -15,6 +15,7 @@ PASSWORD = "test-only-strong-password"
 
 @pytest.fixture
 def secure(tmp_path, monkeypatch):
+    monkeypatch.setattr(main.accounts, "demo_mode", False)
     store = Store(str(tmp_path / "secure.db"))
     accounts = Accounts(store)
     # register_auth closes over the original object, so switch its store safely for this test.

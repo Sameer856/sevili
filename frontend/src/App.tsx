@@ -144,8 +144,8 @@ export default function App() {
         <footer className="launch-footer">
           <span>Built for people. Connected by care.</span>
           <p>
-            Password-protected household care. Each account has an assigned
-            role. Microphone and installation features require HTTPS or
+            This is a demo, so there is no authentication. Open any app
+            without a login or password. Microphone and installation features require HTTPS or
             localhost.
           </p>
         </footer>

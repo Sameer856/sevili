@@ -31,7 +31,7 @@ struct CareRoot: View {
             } else {
                 Form {
                     Section("Connect to your care circle") {
-                        Text("Enter the HTTPS address of your Sevili server. Sign in with the account for this app. Localhost on your phone is not your Mac.")
+                        Text("Enter the HTTPS address of your Sevili server. This demo has no authentication or password. Localhost on your phone is not your Mac.")
                         TextField("https://care.example.com", text: $draft).textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
                         Toggle("Practice mode (label reports Demo)", isOn: $practice)
                         Button("Connect") {

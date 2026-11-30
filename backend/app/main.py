@@ -68,7 +68,7 @@ async def lifespan(app):
 
 
 app = FastAPI(title="Sevili", version="0.3.0", lifespan=lifespan)
-accounts = Accounts(store)
+accounts = Accounts(store, demo_mode=True)
 register_auth(app, accounts)
 
 
@@ -602,7 +602,9 @@ async def websocket(ws: WebSocket):
         "http://" + ws.headers.get("host", ""),
         "https://" + ws.headers.get("host", ""),
     }
-    if not user or user["role"] != role or (origin and origin not in allowed_origins):
+    if role not in {"caregiver", "elderly", "family"} or (origin and origin not in allowed_origins) or (
+        not accounts.demo_mode and (not user or user["role"] != role)
+    ):
         await ws.close(code=4401)
         return
     await ws.accept()
@@ -613,7 +615,7 @@ async def websocket(ws: WebSocket):
                 await asyncio.wait_for(ws.receive_text(), timeout=30)
             except asyncio.TimeoutError:
                 pass
-            if not accounts.resolve(token):
+            if not accounts.demo_mode and not accounts.resolve(token):
                 await ws.close(code=4401)
                 break
     except WebSocketDisconnect:

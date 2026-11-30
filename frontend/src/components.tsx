@@ -390,8 +390,8 @@ export function AppLinks() {
       <p className="fine-print">
         All three apps connect to this one care circle. On a separate phone, use
         this server’s HTTPS address; “localhost” refers to the phone itself.
-        Sign in with the account assigned to each app. The household owner
-        manages invitations and access.
+        This is a demo, so there is no authentication. Open any app without
+        a login or password.
       </p>
     </section>
   );
