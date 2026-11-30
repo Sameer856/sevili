@@ -8,6 +8,7 @@ struct SeviliApp: App {
 
 struct CareRoot: View {
     @AppStorage("careServer") private var server = ""
+    @AppStorage("practiceMode") private var practice = false
     @State private var draft = ""
     @State private var editing = false
     private var role: String { Bundle.main.object(forInfoDictionaryKey: "SeviliRole") as? String ?? "elderly" }
@@ -15,18 +16,21 @@ struct CareRoot: View {
         guard let url = URL(string: server), url.scheme == "https", url.host != nil,
               url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
               url.path == "" || url.path == "/" else { return nil }
-        return url.appendingPathComponent(role).appendingPathComponent("")
+        var components = URLComponents(url: url.appendingPathComponent(role).appendingPathComponent(""), resolvingAgainstBaseURL: false)
+        if practice { components?.queryItems = [URLQueryItem(name: "practice", value: "1")] }
+        return components?.url
     }
     var body: some View {
         VStack(spacing: 0) {
             HStack { Text("Sevili · \(role.capitalized)").font(.headline); Spacer(); Button("Server") { draft = server; editing = true } }.padding()
             if let url = validURL, !editing {
-                CareWebView(url: url).id(server)
+                CareWebView(url: url).id(server + String(practice))
             } else {
                 Form {
                     Section("Connect to your care circle") {
                         Text("Enter the HTTPS address of your Sevili server. Sign in with the account for this app. Localhost on your phone is not your Mac.")
                         TextField("https://care.example.com", text: $draft).textContentType(.URL).keyboardType(.URL).textInputAutocapitalization(.never).autocorrectionDisabled()
+                        Toggle("Practice mode (label reports Demo)", isOn: $practice)
                         Button("Connect") {
                             let candidate = draft.trimmingCharacters(in: .whitespacesAndNewlines)
                             guard let url = URL(string: candidate), url.scheme == "https", url.host != nil,
