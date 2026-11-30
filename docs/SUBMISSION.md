@@ -2,11 +2,11 @@
 
 Transcribed from the build-requirements screenshot attached to the prior “Hackathon Idea Review” chat; the live portal was not rechecked during this build.
 
-- [ ] Public GitHub repository accessible to judges.
+- [x] Public GitHub repository accessible to judges: https://github.com/Sameer856/sevili.
 - [ ] Original implementation built during the hackathon; approximately 300+ lines rather than minor starter changes.
-- [ ] `docker compose up --build` tested from a fresh clone with no `.env` or secrets.
-- [ ] Exposed port displays the actual app at `http://localhost:3000`.
-- [ ] Model downloads work automatically and model states reach ready.
+- [x] `docker compose up --build` tested from a fresh GitHub Actions checkout with no `.env` or external API secrets; local accounts are created during first use.
+- [x] Exposed port displays the actual app at `http://localhost:3000`.
+- [x] Model downloads work automatically and model states reach ready.
 - [ ] Three real voice workflows demonstrated, with recognition errors and device constraints recorded honestly.
 - [ ] Tamil, Hindi, English and mixed-language examples tested with real speakers.
 - [ ] Public/unlisted YouTube demo at most three minutes, showing the working product.

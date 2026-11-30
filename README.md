@@ -1,5 +1,7 @@
 # Sevili — Every Sound Matters
 
+[GitHub repository](https://github.com/Sameer856/sevili) · [Verification](https://github.com/Sameer856/sevili/actions/workflows/ci.yml) · [Mobile build artifacts](https://github.com/Sameer856/sevili/actions/workflows/mobile.yml)
+
 A voice-first elderly care prototype that connects **passive acoustic observations**, **active voice check-ins**, and a **caregiver timeline**. Built from scratch for the Healthcare track.
 
 ## Three separate experiences

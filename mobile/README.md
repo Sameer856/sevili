@@ -22,6 +22,8 @@ xcodebuild -project mobile/ios/Sevili.xcodeproj -scheme SeviliElderly \
 
 Run from the repository root; substitute `SeviliCaregiver` or `SeviliFamily`. An unsigned `.app` is a build artifact, not an installable signed IPA. The checked-in Xcode project can be regenerated with `python3 scripts/generate_ios.py`.
 
+Practice mode can be selected on the server screen; it labels reports Demo and excludes them from real statistics.
+
 On first launch enter the HTTPS origin of your care server (without a path), then sign into the account assigned to that app. The app never bypasses certificate errors. Microphone access uses the OS prompt and remains subject to consent in the care app. Navigation is restricted to that server; camera access is denied.
 
 ## Android
@@ -53,3 +55,7 @@ After installing and configuring the server, test each role using dedicated prac
 Physical tests are not complete merely because a device is connected or an unsigned build passes. Recognition accuracy across real speakers/accents needs measured examples; no clinical accuracy is claimed.
 
 References: [Apple WKUIDelegate microphone permissions](https://developer.apple.com/documentation/webkit/wkuidelegate), [Android PermissionRequest](https://developer.android.com/reference/android/webkit/PermissionRequest), [AGP 8.9 compatibility](https://developer.android.com/build/releases/agp-8-9-0-release-notes).
+
+## Verified artifacts
+
+GitHub workflow run [46407036511](https://github.com/Sameer856/sevili/actions/runs/46407036511) passed all native builds and Android lint. Local Android APKs are under `artifacts/android-latest/`; signed development IPAs are under `artifacts/ios/`. These generated files are ignored by Git. iOS signing profiles contain device/team details and must remain local. The connected iPhone initially rejected installation because its three free-development-app slots were occupied. No existing apps were deleted.
