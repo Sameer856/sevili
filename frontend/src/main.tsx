@@ -15,7 +15,8 @@ if (
   manifest.href = `/${role}/manifest.webmanifest`;
   document.head.append(manifest);
 }
-if (import.meta.env.PROD && "serviceWorker" in navigator) {
+const nativeIOS = (window as unknown as { webkit?: { messageHandlers?: { seviliSpeech?: unknown } } }).webkit?.messageHandlers?.seviliSpeech;
+if (import.meta.env.PROD && "serviceWorker" in navigator && !nativeIOS) {
   window.addEventListener("load", () => {
     void navigator.serviceWorker.register("/sw.js").catch(() => {});
   });

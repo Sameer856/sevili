@@ -18,7 +18,9 @@ struct CareRoot: View {
               url.user == nil, url.password == nil, url.query == nil, url.fragment == nil,
               url.path == "" || url.path == "/" else { return nil }
         var components = URLComponents(url: url.appendingPathComponent(role).appendingPathComponent(""), resolvingAgainstBaseURL: false)
-        if practice { components?.queryItems = [URLQueryItem(name: "practice", value: "1")] }
+        var queryItems = [URLQueryItem(name: "native_shell", value: "2")]
+        if practice { queryItems.append(URLQueryItem(name: "practice", value: "1")) }
+        components?.queryItems = queryItems
         return components?.url
     }
     var body: some View {
@@ -54,23 +56,31 @@ struct CareWebView: UIViewRepresentable {
     func makeUIView(context: Context) -> WKWebView {
         let configuration = WKWebViewConfiguration()
         configuration.userContentController.addScriptMessageHandler(context.coordinator, contentWorld: .page, name: "seviliSpeech")
+        print("Sevili speech handler installed")
         configuration.allowsInlineMediaPlayback = true
         configuration.mediaTypesRequiringUserActionForPlayback = []
         let view = WKWebView(frame: .zero, configuration: configuration)
         view.navigationDelegate = context.coordinator
         view.uiDelegate = context.coordinator
         if #available(iOS 16.4, *) { view.isInspectable = false }
-        view.load(URLRequest(url: url))
+        // The native shell loads current app code. Preserve cookies, settings and the text outbox.
+        let coordinator = context.coordinator
+        configuration.websiteDataStore.removeData(ofTypes: [WKWebsiteDataTypeServiceWorkerRegistrations, WKWebsiteDataTypeFetchCache, WKWebsiteDataTypeDiskCache, WKWebsiteDataTypeMemoryCache], modifiedSince: .distantPast) {
+            guard !coordinator.disposed else { return }
+            view.load(URLRequest(url: self.url, cachePolicy: .reloadIgnoringLocalCacheData))
+        }
         return view
     }
     func updateUIView(_ uiView: WKWebView, context: Context) {}
     static func dismantleUIView(_ view: WKWebView, coordinator: Coordinator) {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "seviliSpeech", contentWorld: .page)
+        coordinator.disposed = true
         view.stopLoading()
         coordinator.stopSpeech()
     }
     class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply, AVSpeechSynthesizerDelegate {
         let origin: URL
+        var disposed = false
         private let synthesizer = AVSpeechSynthesizer()
         private var backgroundObserver: NSObjectProtocol?
         init(origin: URL) {
@@ -85,6 +95,7 @@ struct CareWebView: UIViewRepresentable {
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
         func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage, replyHandler: @escaping (Any?, String?) -> Void) {
+            print("Sevili native speech request received")
             let source = message.frameInfo.securityOrigin
             guard message.frameInfo.isMainFrame, source.protocol == "https", source.host == origin.host,
                   source.port == (origin.port ?? 443) || (origin.port == nil && source.port == 0),
@@ -109,9 +120,7 @@ struct CareWebView: UIViewRepresentable {
             } catch { replyHandler(nil, "Spoken audio is unavailable.") }
         }
         func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didStart utterance: AVSpeechUtterance) {
-            #if DEBUG
             print("Sevili native speech: started")
-            #endif
         }
         func speechSynthesizer(_ synthesizer: AVSpeechSynthesizer, didFinish utterance: AVSpeechUtterance) {
             if !synthesizer.isSpeaking { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
@@ -127,6 +136,11 @@ struct CareWebView: UIViewRepresentable {
             guard type == .microphone, securityOrigin.protocol == "https", securityOrigin.host == origin.host,
                   (securityOrigin.port == (origin.port ?? 443) || (origin.port == nil && securityOrigin.port == 0)), frame.isMainFrame else { decisionHandler(.deny); return }
             decisionHandler(.prompt)
+        }
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+            webView.evaluateJavaScript("typeof window.webkit?.messageHandlers?.seviliSpeech?.postMessage") { value, error in
+                print("Sevili speech bridge available:", (value as? String) == "function")
+            }
         }
         func webView(_ webView: WKWebView, didFailProvisionalNavigation navigation: WKNavigation!, withError error: Error) {
             showError(webView)
